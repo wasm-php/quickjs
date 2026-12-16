@@ -3,9 +3,16 @@ declare(strict_types=1);
 namespace QuickJS;
 use Wasm\Module;
 final class QuickJS{
-	public static function create(?\Wasm\Runtime$runtime=null,int$max_bytes=1048576,int$max_result_bytes=1048576,?int$fuel=null):self{
-		$runtime??=new \Wasm\Runtime();
-		$module=QuickJSEmscripten::instantiate(fn($imports)=>$runtime->load(__DIR__.'/../quickjs.wasm',$imports));
+	public static function create(?\Wasm\Runtime$engine=null,int$max_bytes=1048576,int$max_result_bytes=1048576,?int$fuel=null,?callable$factory=null):self{
+		if($engine!==null&&$factory!==null){
+			throw new \InvalidArgumentException('Pass either engine or factory, not both');
+		}
+		if($factory!==null){
+			$module=QuickJSEmscripten::instantiate($factory);
+		}else{
+			$engine??=new \Wasm\Runtime();
+			$module=QuickJSEmscripten::instantiate(fn($imports)=>$engine->load(__DIR__.'/../quickjs.wasm',$imports));
+		}
 		return new self($module,$max_bytes,$max_result_bytes,$fuel);
 	}
 	private int$rt=0;

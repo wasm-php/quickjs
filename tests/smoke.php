@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 require getenv('QUICKJS_TEST_AUTOLOAD')?:__DIR__.'/../vendor/autoload.php';
-$js=QuickJS\QuickJS::create(new Wasm\Runtime($argv[1]??null));
+try{
+	QuickJS\QuickJS::create(engine: new Wasm\Runtime(),factory: static fn()=>null);
+	throw new RuntimeException('engine and factory conflict');
+}catch(InvalidArgumentException){
+}
+$js=QuickJS\QuickJS::create(engine: new Wasm\Runtime($argv[1]??null));
 try{
 	if($js->eval('6*7')!==42){
 		throw new RuntimeException('Arithmetic');
